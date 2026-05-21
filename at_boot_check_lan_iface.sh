@@ -17,8 +17,24 @@ echo "Date: $(date)"
 LAN_IFACE=$(ip -o link show | awk -F': ' '$2 ~ /^(enx|eth1)/ {print $2; exit}')
 
 if [[ -z "$LAN_IFACE" ]]; then
-  echo "❌ ERROR: No LAN interface found (enx* or eth1)"
-  exit 1
+  echo "⚠️  No LAN interface found — attempting USB bus reset for RTL8153 adapter..."
+  # Reset USB bus 2 where the RTL8153 adapter is connected
+  if [[ -f /sys/bus/usb/devices/usb2/authorized ]]; then
+    echo 0 > /sys/bus/usb/devices/usb2/authorized
+    sleep 2
+    echo 1 > /sys/bus/usb/devices/usb2/authorized
+    sleep 5
+  elif command -v usbreset &>/dev/null; then
+    usbreset 0bda:8153 2>/dev/null || true
+    sleep 5
+  fi
+  # Re-detect after reset
+  LAN_IFACE=$(ip -o link show | awk -F': ' '$2 ~ /^(enx|eth1)/ {print $2; exit}')
+  if [[ -z "$LAN_IFACE" ]]; then
+    echo "❌ ERROR: No LAN interface found even after USB reset"
+    exit 1
+  fi
+  echo "✅ USB reset successful — LAN interface detected: $LAN_IFACE"
 fi
 
 echo "🔍 Detected LAN interface: $LAN_IFACE"

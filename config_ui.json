@@ -1,7 +1,7 @@
 {
   "devices": [
     {
-      "mac": "3c:82:c0:d9:9e:9a",
+      "mac": "d4:e2:cb:9d:48:66",
       "psid": 26,
       "psid_len": 6,
       "v6_prefix": "2600:8809:a505:91a0::/60"

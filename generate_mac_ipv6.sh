@@ -8,22 +8,17 @@ IPV4_IFACE="eth0"
 MAPPING_FILE="$SCRIPT_DIR/mac_ipv6_mapping.txt"
 OUTPUT_JSON="$SCRIPT_DIR/output.json"
 
-# ---------- extract common JSON values ----------
-V4_PREFIX=$(ip -4 addr show eth0 | awk '/inet / {print $2}' | cut -d/ -f1)
-#V4_PREFIX=$(jq -r '.s46.v4_prefix' "$CONFIG")
-#V4_PLEN=$(jq -r '.s46.v4_plen' "$CONFIG")
-V4_PLEN=24
-#V6_RULE_PREFIX=$(jq -r '.s46.v6_rule_prefix' "$CONFIG")
-V6_RULE_PREFIX="2600:8809:a504::/46"
+# ---------- load system/policy configuration ----------
+source "$SCRIPT_DIR/data.sh"
+# V4_PREFIX, V4_PLEN, V6_RULE_PREFIX now come from data.sh
 
 # ---------- hardcoded psid length ----------
 PSID_LEN=6
 
-# ---------- IPv4 suffix ----------
-LAST_BYTE=$(ip -4 addr show "$IPV4_IFACE" | grep -oP '(?<=inet\s)\d+(\.\d+){3}' | awk -F. '{print $4}' | head -n1)
-#LAST_BYTE=0
+# ---------- IPv4 suffix (from data.sh V4_ADDR) ----------
+LAST_BYTE="${V4_ADDR##*.}"
 if [[ -z "$LAST_BYTE" ]]; then
-    echo "ERROR: No IPv4 found on $IPV4_IFACE"
+    echo "ERROR: V4_ADDR not set in data.sh"
     exit 1
 fi
 

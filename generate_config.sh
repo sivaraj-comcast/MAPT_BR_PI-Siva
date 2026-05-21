@@ -5,8 +5,8 @@ set -e
 source ./data.sh
 CONFIG="config_ui.json"
 
-#V4_Prefix=$(ip -4 addr show eth0 | awk '/inet / {print $2}' | cut -d/ -f1)
-V4_Prefix=$(ip -4 addr show eth0 | awk '/inet / {print $2}' | cut -d/ -f1 | sed 's/\.[0-9]\+$/\.0/')
+# Use V4_PREFIX from data.sh (not eth0 IP, which is the transit subnet)
+V4_Prefix="$V4_PREFIX"
 
 mkdir -p "$KEA_DIR" "$LOG_DIR"
 
