@@ -56,6 +56,17 @@ This document describes the main scripts in the BR Pi directory and how they are
 
 In `config_ui.json`, the `mac` field for each device must be set to the WAN (erouter0) MAC address of the CPE device that is connected to the BR Pi LAN interface. This is required for correct DHCPv6 reservation and MAP-T mapping.
 
+### Adding Multiple CEs
+
+The setup supports multiple CEs connected via an Ethernet hub/switch to the BR Pi LAN adapter. To add a new CE:
+
+1. Get the new CE's WAN MAC address (`ifconfig erouter0 | grep HWaddr` on the CE)
+2. Choose a unique PSID (valid range 0–63 for `PSID_LEN=6`; check existing with `jq '.devices[].psid' config_ui.json`)
+3. Add a new entry to the `devices` array in `config_ui.json`
+4. Run `bash apply_config.sh` to regenerate all configs
+
+See [MAPT_SIMULATION_SETUP.md](../MAPT_SIMULATION_SETUP.md) for the full step-by-step procedure.
+
 ## Cronjob Automation
 
 The `scheduler_cron.sh` script manages recurring tasks using cron. It ensures the following jobs are present in the crontab:

@@ -48,10 +48,21 @@ enable_ssh() {
 }
 
 # Wait for system to be ready
-while true; do
-  grep -qE "boot_to_WEBPA_READY|boot_to_wan_uptime" "$BOOTLOG" 2>/dev/null && break
-  sleep 30
-done
+# Skip wait if uptime > 10 minutes (system already booted; boot log may have been rotated)
+UPTIME_SEC=$(awk '{print int($1)}' /proc/uptime 2>/dev/null)
+if [ "${UPTIME_SEC:-0}" -ge 600 ]; then
+  log_msg "Uptime ${UPTIME_SEC}s > 600s — system already booted, skipping boot wait"
+else
+  while true; do
+    grep -qE "boot_to_WEBPA_READY|boot_to_wan_uptime" "$BOOTLOG" 2>/dev/null && break
+    UPTIME_SEC=$(awk '{print int($1)}' /proc/uptime 2>/dev/null)
+    if [ "${UPTIME_SEC:-0}" -ge 600 ]; then
+      log_msg "Uptime ${UPTIME_SEC}s — boot markers not found, proceeding anyway"
+      break
+    fi
+    sleep 30
+  done
+fi
 
 log_msg "System ready, starting SSH watchdog"
 

@@ -7,8 +7,9 @@ SCRIPT_DIR=$(dirname "$(realpath "$0")")
 # INPUTS
 ################################
 
+source "$SCRIPT_DIR/data.sh"
+
 LAN_IF=$(ip -o link show | awk -F': ' '/: (enx|eth1)/ {print $2; exit}')
-V6_RULE_PREFIX="2600:8809:a504::/46"
 MAPPING_FILE="$SCRIPT_DIR/mac_ipv6_mapping.txt"
 
 METRIC=1024
